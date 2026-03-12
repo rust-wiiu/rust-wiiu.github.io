@@ -1,0 +1,289 @@
+---
+import { Icon } from "astro-icon/components";
+
+const navLinks = [
+    { label: "Docs", href: "/docs" },
+    { label: "Guides", href: "/guides" },
+    { label: "GitHub", href: "https://github.com/rust-wiiu", external: true },
+];
+
+const pathname = Astro.url.pathname;
+---
+
+<header
+    id="navbar"
+    class="sticky top-0 z-50 w-full border-b border-(--border) bg-(--bg)/80 backdrop-blur-md transition-colors duration-300"
+>
+    <nav
+        class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+    >
+        <!-- ── Logo ─────────────────────────────────────────────── -->
+        <a
+            href="/"
+            class="flex shrink-0 items-center gap-2 font-bold text-(--text) transition-opacity hover:opacity-80"
+            aria-label="Home"
+        >
+            <span class="text-base sm:text-lg"> Rust on the Wii&nbsp;U </span>
+        </a>
+
+        <!-- ── Right-side actions (nav links + icon buttons) ─────── -->
+        <div class="flex items-center gap-2">
+            <!-- Desktop nav links -->
+            <ul class="hidden items-center gap-1 md:flex" role="list">
+                {
+                    navLinks.map(({ label, href, external }) => {
+                        const isActive = !external && pathname.startsWith(href);
+                        return (
+                            <li>
+                                <a
+                                    href={href}
+                                    {...(external
+                                        ? {
+                                              target: "_blank",
+                                              rel: "noopener noreferrer",
+                                          }
+                                        : {})}
+                                    class:list={[
+                                        "inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                                        isActive
+                                            ? "bg-brand-500/10 text-brand-500"
+                                            : "text-(--text-muted) hover:bg-(--bg-muted) hover:text-(--text)",
+                                    ]}
+                                    aria-current={isActive ? "page" : undefined}
+                                >
+                                    {label}
+                                    {external && (
+                                        <Icon name="lucide:square-arrow-out-up-right" />
+                                    )}
+                                </a>
+                            </li>
+                        );
+                    })
+                }
+            </ul>
+
+            <div
+                class="hidden h-5 w-px bg-(--border) md:block"
+                aria-hidden="true"
+            >
+            </div>
+
+            <!-- Theme toggle -->
+            <button
+                id="theme-toggle"
+                type="button"
+                aria-label="Toggle theme"
+                class="inline-flex size-9 items-center justify-center rounded-md text-(--text-muted) transition-colors hover:bg-(--bg-muted) hover:text-(--text)"
+            >
+                <!-- Sun (shown in dark mode) -->
+                <svg
+                    id="icon-sun"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="hidden size-5"
+                    aria-hidden="true"
+                >
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path
+                        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                    ></path>
+                </svg>
+                <!-- Moon (shown in light mode) -->
+                <svg
+                    id="icon-moon"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="size-5"
+                    aria-hidden="true"
+                >
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                </svg>
+            </button>
+
+            <!-- Mobile hamburger -->
+            <button
+                id="mobile-menu-toggle"
+                type="button"
+                aria-label="Open menu"
+                aria-expanded="false"
+                aria-controls="mobile-menu"
+                class="inline-flex size-9 items-center justify-center rounded-md text-(--text-muted) transition-colors hover:bg-(--bg-muted) hover:text-(--text) md:hidden"
+            >
+                <!-- Hamburger icon -->
+                <svg
+                    id="icon-menu-open"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    class="size-5"
+                    aria-hidden="true"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
+                </svg>
+                <!-- Close icon -->
+                <svg
+                    id="icon-menu-close"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    class="hidden size-5"
+                    aria-hidden="true"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M6 18 18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ── Mobile menu ───────────────────────────────────────────── -->
+    <div
+        id="mobile-menu"
+        class="hidden border-t border-(--border) md:hidden"
+        role="dialog"
+        aria-label="Navigation menu"
+    >
+        <ul class="flex flex-col gap-1 px-4 py-3" role="list">
+            {
+                navLinks.map(({ label, href, external }) => {
+                    const isActive = !external && pathname.startsWith(href);
+                    return (
+                        <li>
+                            <a
+                                href={href}
+                                {...(external
+                                    ? {
+                                          target: "_blank",
+                                          rel: "noopener noreferrer",
+                                      }
+                                    : {})}
+                                class:list={[
+                                    "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                                    isActive
+                                        ? "bg-brand-500/10 text-brand-500"
+                                        : "text-(--text-muted) hover:bg-(--bg-muted) hover:text-(--text)",
+                                ]}
+                                aria-current={isActive ? "page" : undefined}
+                            >
+                                {label}
+                                {external && (
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 20 20"
+                                        fill="currentColor"
+                                        class="size-3.5 opacity-60"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            fill-rule="evenodd"
+                                            d="M4.25 5.5a.75.75 0 0 0-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 0 0 .75-.75v-4a.75.75 0 0 1 1.5 0v4A2.25 2.25 0 0 1 12.75 17h-8.5A2.25 2.25 0 0 1 2 14.75v-8.5A2.25 2.25 0 0 1 4.25 4h4a.75.75 0 0 1 0 1.5h-4Z"
+                                            clip-rule="evenodd"
+                                        />
+                                        <path
+                                            fill-rule="evenodd"
+                                            d="M6.194 12.753a.75.75 0 0 0 1.06.053L16.5 4.44v2.81a.75.75 0 0 0 1.5 0v-4.5a.75.75 0 0 0-.75-.75h-4.5a.75.75 0 0 0 0 1.5h2.553l-9.056 8.194a.75.75 0 0 0-.053 1.06Z"
+                                            clip-rule="evenodd"
+                                        />
+                                    </svg>
+                                )}
+                            </a>
+                        </li>
+                    );
+                })
+            }
+        </ul>
+    </div>
+</header>
+
+<script>
+    // ── Theme ──────────────────────────────────────────────────────
+    const html = document.documentElement;
+    const themeToggle = document.getElementById("theme-toggle")!;
+    const iconSun = document.getElementById("icon-sun")!;
+    const iconMoon = document.getElementById("icon-moon")!;
+
+    function getStoredTheme(): "dark" | "light" | null {
+        return localStorage.getItem("theme") as "dark" | "light" | null;
+    }
+
+    function applyTheme(theme: "dark" | "light") {
+        if (theme === "dark") {
+            html.classList.add("dark");
+            iconSun.classList.remove("hidden");
+            iconMoon.classList.add("hidden");
+        } else {
+            html.classList.remove("dark");
+            iconSun.classList.add("hidden");
+            iconMoon.classList.remove("hidden");
+        }
+    }
+
+    function toggleTheme() {
+        const isDark = html.classList.contains("dark");
+        const next = isDark ? "light" : "dark";
+        localStorage.setItem("theme", next);
+        applyTheme(next);
+    }
+
+    // Sync icon state on load (theme itself is set by the inline script in <head>)
+    const stored = getStoredTheme();
+    const prefersDark = window.matchMedia(
+        "(prefers-color-scheme: dark)",
+    ).matches;
+    applyTheme(stored ?? (prefersDark ? "dark" : "light"));
+
+    themeToggle.addEventListener("click", toggleTheme);
+
+    // ── Mobile menu ────────────────────────────────────────────────
+    const menuToggle = document.getElementById("mobile-menu-toggle")!;
+    const mobileMenu = document.getElementById("mobile-menu")!;
+    const iconMenuOpen = document.getElementById("icon-menu-open")!;
+    const iconMenuClose = document.getElementById("icon-menu-close")!;
+
+    menuToggle.addEventListener("click", () => {
+        const isOpen = !mobileMenu.classList.contains("hidden");
+        if (isOpen) {
+            mobileMenu.classList.add("hidden");
+            iconMenuOpen.classList.remove("hidden");
+            iconMenuClose.classList.add("hidden");
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute("aria-label", "Open menu");
+        } else {
+            mobileMenu.classList.remove("hidden");
+            iconMenuOpen.classList.add("hidden");
+            iconMenuClose.classList.remove("hidden");
+            menuToggle.setAttribute("aria-expanded", "true");
+            menuToggle.setAttribute("aria-label", "Close menu");
+        }
+    });
+
+    // Close mobile menu when a link inside it is clicked
+    mobileMenu.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+            mobileMenu.classList.add("hidden");
+            iconMenuOpen.classList.remove("hidden");
+            iconMenuClose.classList.add("hidden");
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute("aria-label", "Open menu");
+        });
+    });
+</script>

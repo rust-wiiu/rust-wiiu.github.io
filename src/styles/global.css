@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+    --color-brand-50: #edf8fd;
+    --color-brand-100: #d2eef8;
+    --color-brand-200: #a8ddf2;
+    --color-brand-300: #6ec6e8;
+    --color-brand-400: #35aad9;
+    --color-brand-500: #179bc7;
+    --color-brand-600: #117aa0;
+    --color-brand-700: #106280;
+    --color-brand-800: #11506a;
+    --color-brand-900: #134459;
+    --color-brand-950: #0b2c3c;
+}
+
+/* ── Base layer ──────────────────────────────────────────────────── */
+@layer base {
+    :root {
+        --bg: theme(colors.white);
+        --bg-subtle: theme(colors.zinc.50);
+        --bg-muted: theme(colors.zinc.100);
+        --border: theme(colors.zinc.200);
+        --text: theme(colors.zinc.900);
+        --text-muted: theme(colors.zinc.500);
+        --text-subtle: theme(colors.zinc.400);
+    }
+
+    .dark {
+        --bg: theme(colors.zinc.950);
+        --bg-subtle: theme(colors.zinc.900);
+        --bg-muted: theme(colors.zinc.800);
+        --border: theme(colors.zinc.700);
+        --text: theme(colors.zinc.50);
+        --text-muted: theme(colors.zinc.400);
+        --text-subtle: theme(colors.zinc.600);
+    }
+
+    html {
+        @apply antialiased scroll-smooth;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+    }
+
+    *,
+    *::before,
+    *::after {
+        border-color: var(--border);
+    }
+
+    ::selection {
+        @apply bg-brand-500/30 text-brand-950 dark:text-brand-100;
+    }
+}

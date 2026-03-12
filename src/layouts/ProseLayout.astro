@@ -1,0 +1,105 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+    title?: string;
+    description?: string;
+    ogImage?: string;
+    noIndex?: boolean;
+    date?: string | Date;
+    author?: string;
+    minutesRead?: number;
+}
+
+const { title, description, ogImage, noIndex, date, author, minutesRead } =
+    Astro.props;
+
+const formattedDate =
+    date != null
+        ? new Intl.DateTimeFormat("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+          }).format(typeof date === "string" ? new Date(date) : date)
+        : undefined;
+---
+
+<BaseLayout
+    title={title}
+    description={description}
+    ogImage={ogImage}
+    noIndex={noIndex}
+>
+    <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+        <!-- Post header (optional metadata) -->
+        {
+            (formattedDate || author || minutesRead != null) && (
+                <div class="mb-8 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-(--text-muted)">
+                    {formattedDate && (
+                        <time
+                            datetime={
+                                typeof date === "string"
+                                    ? date
+                                    : (date as Date)?.toISOString()
+                            }
+                        >
+                            {formattedDate}
+                        </time>
+                    )}
+                    {formattedDate && (author || minutesRead != null) && (
+                        <span aria-hidden="true">&middot;</span>
+                    )}
+                    {author && <span>{author}</span>}
+                    {author && minutesRead != null && (
+                        <span aria-hidden="true">&middot;</span>
+                    )}
+                    {minutesRead != null && <span>{minutesRead} min read</span>}
+                </div>
+            )
+        }
+
+        <!-- MDX content wrapped with Tailwind Typography -->
+        <article
+            class="prose prose-zinc max-w-none
+             dark:prose-invert
+             prose-headings:font-bold
+             prose-headings:tracking-tight
+             prose-headings:text-(--text)
+             prose-headings:scroll-mt-24
+             prose-a:text-brand-500
+             prose-a:no-underline
+             hover:prose-a:underline
+             hover:prose-a:text-brand-600
+             dark:hover:prose-a:text-brand-400
+             prose-code:rounded
+             prose-code:bg-(--bg-muted)
+             prose-code:px-1.5
+             prose-code:py-0.5
+             prose-code:text-sm
+             prose-code:font-normal
+             prose-code:text-(--text)
+             prose-code:before:content-none
+             prose-code:after:content-none
+             prose-pre:rounded-xl
+             prose-pre:border
+             prose-pre:border-(--border)
+             prose-pre:bg-(--bg-subtle)
+             prose-pre:text-sm
+             prose-pre:code:bg-transparent
+             prose-pre:code:p-0
+             prose-blockquote:border-l-brand-500
+             prose-blockquote:text-(--text-muted)
+             prose-blockquote:not-italic
+             prose-hr:border-(--border)
+             prose-th:text-(--text)
+             prose-thead:border-(--border)
+             prose-tr:border-(--border)
+             prose-img:rounded-xl
+             prose-img:border
+             prose-img:border-(--border)
+             prose-li:marker:text-brand-500"
+        >
+            <slot />
+        </article>
+    </div>
+</BaseLayout>

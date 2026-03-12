@@ -1,0 +1,101 @@
+---
+import { Code } from "astro:components";
+import { Icon } from "astro-icon/components";
+import type { CodeLanguage } from "astro";
+
+interface Props {
+    code: string;
+    lang?: CodeLanguage;
+    filename?: string;
+}
+
+const { code, lang = "rust", filename } = Astro.props;
+---
+
+<div
+    class="w-full overflow-hidden rounded-xl border border-(--border) bg-(--bg-subtle) text-left shadow-2xl shadow-black/10 dark:shadow-black/40"
+>
+    <!-- Title bar — KDE Breeze style -->
+    <div
+        class="flex items-center justify-between border-b border-(--border) bg-(--bg-muted) px-3 py-2"
+    >
+        <!-- Filename centered -->
+        <div class="flex-1">
+            {
+                filename && (
+                    <span class="text-xs text-(--text-subtle) font-mono">
+                        {filename}
+                    </span>
+                )
+            }
+        </div>
+
+        <!-- KDE-style window buttons (right-aligned): minimise · maximise · close) -->
+        <div class="flex items-center gap-1" aria-hidden="true">
+            <!-- Minimise -->
+            <button
+                tabindex="-1"
+                class="group flex items-center justify-center rounded-sm"
+                aria-label="minimise"
+            >
+                <Icon name="lucide:chevron-down" />
+            </button>
+            <!-- Maximise -->
+            <button
+                tabindex="-1"
+                class="group flex items-center justify-center rounded-sm"
+                aria-label="maximise"
+            >
+                <Icon name="lucide:chevron-up" />
+            </button>
+            <!-- Close -->
+            <button
+                tabindex="-1"
+                class="group flex tems-center justify-center rounded-sm"
+                aria-label="close"
+            >
+                <Icon name="lucide:x" />
+            </button>
+        </div>
+    </div>
+
+    <!-- Code -->
+    <div class="code-window overflow-x-auto p-5 text-sm leading-relaxed">
+        <Code
+            code={code}
+            lang={lang}
+            themes={{
+                light: "github-light",
+                dark: "github-dark-dimmed",
+            }}
+            defaultColor={false}
+        />
+    </div>
+</div>
+
+<style is:global>
+    /* Make the shiki <pre> inherit our container's padding/scroll instead of adding its own */
+    .code-window pre.astro-code {
+        margin: 0;
+        padding: 0;
+        background: transparent !important;
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    /* Light/dark theme switching via .dark class */
+    .code-window .astro-code span {
+        color: var(--shiki-light);
+    }
+    :root.dark .code-window .astro-code span {
+        color: var(--shiki-dark);
+    }
+
+    /* Also apply to the top-level code element colour */
+    .code-window .astro-code {
+        color: var(--shiki-light);
+    }
+    :root.dark .code-window .astro-code {
+        color: var(--shiki-dark);
+    }
+</style>
